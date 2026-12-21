@@ -324,13 +324,18 @@ function show(which){
   $('modalTitle').textContent=which==='export'?'导出结构化数据':'导入结构化数据';
   $('modalHint').textContent=which==='export'?'仅包含 title、totalSeconds、stages。':'粘贴包含 title、totalSeconds、stages 的 JSON，导入将重置计时。';
   $('json').value=which==='export'?payload():'';
+  $('json').blur();
   $('modalError').textContent='';
   $('copy').hidden=which!=='export';
   $('download').hidden=which!=='export';
   $('pickFile').hidden=which!=='import';
   $('apply').hidden=which!=='import';
   $('jsonFile').value='';
-  $('modal').showModal();
+  let modal=$('modal');
+  modal.showModal();
+  requestAnimationFrame(()=>{
+    if(document.activeElement===$('json'))$('json').blur();
+  });
 }
 
 $('export').onclick=()=>show('export');
@@ -342,6 +347,7 @@ $('copy').onclick=async()=>{
     await navigator.clipboard.writeText($('json').value);
     $('modal').close();
   }catch(e){
+    $('json').focus({preventScroll:true});
     $('json').select();
     $('modalError').textContent='请使用 Ctrl+C 复制选中内容。';
   }
