@@ -1,0 +1,399 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Skyflow</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%E2%8F%B3%3C/text%3E%3C/svg%3E"><style>
+:root{font-family:system-ui,'Microsoft YaHei',sans-serif;color:#173c58;background:#f4faff}*{box-sizing:border-box}body{margin:0;background:#f4faff;min-height:100vh}.shell{max-width:760px;margin:auto;padding:24px 16px}.brand{font-size:11px;letter-spacing:2px;color:#0284c7;font-weight:700;margin-bottom:12px}.card{background:#fff;border:1px solid #d7effd;border-radius:20px;box-shadow:0 8px 30px #0284c70a;padding:clamp(16px,4vw,28px)}.top-stack{display:flex;flex-direction:column;gap:14px}.total-row{display:flex;align-items:center;gap:10px;font-size:13px;color:#64748b}.total-row strong{color:#173c58;font-weight:600}.total-row input{width:76px;padding:6px 8px;font-size:14px}.clock{font-size:clamp(36px,8vw,60px);font-variant-numeric:tabular-nums;font-weight:650;color:#0369a1;letter-spacing:-1.5px;line-height:1.1;margin:2px 0 4px}.sub{font-size:13px;color:#64748b}.title-field{margin-top:14px}.title-field input{width:100%;max-width:420px}input{font:inherit;min-width:0;border:1px solid #cbdde9;border-radius:8px;padding:8px 10px;background:#fff;color:#173c58}input:disabled{background:#f8fafc;color:#64748b;border-color:#e2e8f0}button{font:inherit;cursor:pointer;border:1px solid #b7e3fa;border-radius:10px;padding:8px 14px;background:#fff;color:#0369a1;font-weight:600;font-size:14px;transition:background .15s}button:hover:not(:disabled){background:#e0f2fe}button:disabled{opacity:.45;cursor:not-allowed}.primary{background:#0284c7;color:#fff;border-color:#0284c7}.primary:hover:not(:disabled){background:#0369a1}.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:24px 0 12px}.section-head h2{font-size:16px;margin:0}.scale-group{display:inline-flex;align-items:center;gap:2px;background:#f0f9ff;padding:3px;border-radius:10px;border:1px solid #d7effd}.scale-btn{padding:4px 10px;font-size:12px;border-radius:7px;border:0;background:transparent;color:#0369a1}.scale-btn.active{background:#0284c7;color:#fff}.notice{font-size:13px;margin:12px 0;color:#0369a1}.notice.bad{color:#b45309}
+.timeline-stage{padding:14px 0 18px 2px;margin-left:4px}
+.track{position:relative;--track-h:520px;height:var(--track-h);transition:height .25s ease}
+.track-rail{position:absolute;top:0;bottom:0;left:7px;width:6px;border-radius:9px;background:#dbeafe;overflow:hidden}
+.track-fill{position:absolute;top:0;left:0;right:0;height:100%;background:linear-gradient(180deg,#38bdf8,#0284c7);transform-origin:top;transform:scaleY(0);will-change:transform}
+#ticks{position:absolute;inset:0;pointer-events:none;z-index:4}
+.rail-tick{position:absolute;left:20px;transform:translateY(-50%);display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:#0369a1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rail-tick::before{content:"";width:10px;height:1.5px;background:#0284c7;border-radius:2px}
+.rail-dot{position:absolute;left:5px;width:10px;height:10px;border-radius:50%;background:#fff;border:2.5px solid #0284c7;transform:translateY(-50%)}
+#entries{position:relative;height:100%}
+.entry{position:absolute;left:0;right:0;display:grid;grid-template-columns:82px minmax(0,1fr);transition:top .2s ease,height .2s ease}
+.entry-card{grid-column:2;border:1px solid #e2edf5;border-left:3px solid #93c5fd;background:#fafdff;border-radius:10px;margin:2px 0;padding:0 10px;display:flex;align-items:center;height:calc(100% - 4px);min-height:0;overflow:hidden;transition:border-color .15s,background .15s}
+.entry.done .entry-card{border-left-color:#0284c7;background:#f4faff}
+.entry.active .entry-card{border-color:#7dd3fc;border-left-color:#0284c7;background:#e0f2fe66}
+.entry-card .row{display:flex;align-items:center;gap:8px;width:100%;min-width:0}
+.entry-card .row input[type=number]{width:56px;padding:3px 6px;font-size:13px;height:26px;text-align:center;font-variant-numeric:tabular-nums;flex-shrink:0}
+.entry-card .row input[type=text]{flex:1;min-width:40px;font-weight:600;padding:3px 8px;font-size:13px;height:26px}
+.entry-card .row button{padding:1px 8px;line-height:1.2;height:24px;font-size:13px;flex-shrink:0}
+.entry.compact .entry-card{padding:0 8px;border-radius:8px}
+.entry.compact .entry-card .row{gap:6px}
+.entry.compact .entry-card .row input[type=number]{width:50px;height:21px;padding:1px 4px;font-size:12px}
+.entry.compact .entry-card .row input[type=text]{height:21px;padding:1px 6px;font-size:12px}
+.entry.compact .entry-card .row button{height:20px;padding:0 6px;font-size:12px}
+.entry.micro .entry-card{margin:1px 0;padding:0 6px;border-radius:6px}
+.entry.micro .entry-card .row{gap:4px}
+.entry.micro .entry-card .row input[type=number]{width:44px;height:17px;padding:0 3px;font-size:11px}
+.entry.micro .entry-card .row input[type=text]{height:17px;padding:0 4px;font-size:11px}
+.entry.micro .entry-card .row button{height:16px;padding:0 5px;font-size:11px}
+.bottom{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:20px 0 4px}dialog{border:0;border-radius:18px;box-shadow:0 24px 80px #0f172a44;width:min(580px,calc(100% - 24px));padding:22px;color:#173c58}dialog::backdrop{background:#0f172a70}dialog h2{margin:0 0 8px;font-size:18px}textarea{width:100%;min-height:220px;resize:vertical;border:1px solid #bfdbfe;border-radius:10px;padding:12px;font:13px/1.6 ui-monospace,monospace}dialog .actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}.error{color:#b91c1c;font-size:13px;min-height:18px}footer{text-align:center;color:#94a3b8;font-size:12px;margin-top:18px}@media(max-width:480px){.shell{padding:16px 10px}.entry{grid-template-columns:70px minmax(0,1fr)}.rail-tick{left:17px;font-size:10px}.rail-tick::before{width:7px}.clock{font-size:40px}}
+</style></head><body><div class="shell"><div class="brand">SKYFLOW / TIME JOURNAL</div><main class="card"><div class="top-stack"><div class="total-row" id="totalFields"></div><div><div class="sub">已运行时间</div><div class="clock" id="clock">00:00:00</div><div class="sub" id="remaining"></div></div></div><div class="title-field"><input id="planTitle" maxlength="120" aria-label="计划标题" value="我的时间计划"></div><div class="controls"><button class="primary" id="play">▶ 开始运行</button><button id="reset">↺ 重置并编辑</button></div><div class="section-head"><h2>任务时间线</h2><div class="scale-group" role="group" aria-label="时间线长度级别"><button type="button" class="scale-btn" data-scale="280">紧凑</button><button type="button" class="scale-btn" data-scale="380">标准</button><button type="button" class="scale-btn active" data-scale="520">舒展</button></div></div><div class="notice" id="notice"></div><div class="timeline-stage"><div class="track" id="track"><div class="track-rail"><div class="track-fill" id="fill"></div></div><div id="ticks"></div><div id="entries"></div></div></div><div class="bottom"><button class="primary" id="add">＋ 添加</button><button id="export">导出</button><button id="import">导入</button></div></main><footer>Skyflow · 让时间有迹可循</footer></div><dialog id="modal" aria-labelledby="modalTitle"><h2 id="modalTitle"></h2><p id="modalHint" class="sub"></p><textarea id="json" spellcheck="false" aria-label="JSON 结构化数据"></textarea><div class="error" id="modalError" role="alert"></div><div class="actions"><input type="file" id="jsonFile" accept=".json,application/json" hidden><button id="pickFile">选择文件</button><button id="copy">复制 JSON</button><button class="primary" id="download">下载 JSON</button><button class="primary" id="apply">确认导入</button><button id="close">关闭</button></div></dialog><script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+let title='我的时间计划',total=900,stages=[{id:1,label:'第一阶段',seconds:900}],nextId=2,elapsed=0,running=false,editing=true,anchor=0,base=0,timer=null,mode='export',trackHeight=520;
+let lastRenderedSec=-1,lastStageSignature='';
+
+const fmt=s=>{
+  s=Math.max(0,Math.floor(s));
+  return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(v=>String(v).padStart(2,'0')).join(':');
+};
+const fmtTickMin=s=>{
+  s=Math.max(0,Math.round(s));
+  return s%60===0?`${s/60} 分钟`:`${(s/60).toFixed(1)} 分钟`;
+};
+const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function totalFields(){
+  $('totalFields').innerHTML=`<strong>总时间</strong><input type="number" min="1" max="5999" aria-label="总时间分钟" data-total="1" value="${total/60}" ${editing?'':'disabled'}><span>分钟</span>`;
+}
+
+function getDenominator(){
+  let sum=stages.reduce((a,s)=>a+Math.max(0,s.seconds),0);
+  return Math.max(total,sum,1);
+}
+
+function applyProportionalGeometry(){
+  let denom=getDenominator(),acc=0;
+  let tickPoints=[0];
+  stages.forEach(s=>{
+    let node=document.querySelector(`[data-entry="${s.id}"]`);
+    let dur=Math.max(0,s.seconds);
+    let startRatio=acc/denom;
+    let spanRatio=dur/denom;
+    acc+=dur;
+    tickPoints.push(acc);
+    if(!node)return;
+    let pxHeight=spanRatio*trackHeight;
+    node.style.top=(startRatio*100)+'%';
+    node.style.height=(spanRatio*100)+'%';
+    node.classList.toggle('compact',pxHeight<38&&pxHeight>=22);
+    node.classList.toggle('micro',pxHeight<22);
+  });
+  if(total>acc)tickPoints.push(total);
+  let uniqueTicks=[...new Set(tickPoints)];
+  $('ticks').innerHTML=uniqueTicks.map(sec=>{
+    let pct=(sec/denom)*100;
+    return `<div class="rail-dot" style="top:${pct}%"></div><div class="rail-tick" style="top:${pct}%">${fmtTickMin(sec)}</div>`;
+  }).join('');
+}
+
+function layout(){
+  totalFields();
+  $('planTitle').disabled=!editing;
+  $('add').disabled=!editing;
+  $('track').style.setProperty('--track-h',trackHeight+'px');
+  $('entries').innerHTML=stages.map((s,i)=>`<div class="entry" data-entry="${s.id}"><div class="entry-card"><div class="row"><input type="number" min="1" max="5999" aria-label="阶段${i+1}分钟" data-min="${s.id}" value="${s.seconds?s.seconds/60:''}" ${editing?'':'disabled'}><input type="text" maxlength="120" aria-label="阶段${i+1}描述" data-label="${s.id}" value="${escape(s.label)}" ${editing?'':'disabled'}><button tabindex="-1" aria-label="删除阶段" data-del="${s.id}" ${editing?'':'disabled'}>×</button></div></div></div>`).join('');
+  lastRenderedSec=-1;
+  lastStageSignature='';
+  applyProportionalGeometry();
+  render(true);
+}
+
+function render(force=false){
+  let sum=stages.reduce((a,s)=>a+s.seconds,0),
+      valid=total>0&&stages.length>0&&stages.every(s=>s.seconds>0&&s.label.trim())&&title.trim()&&sum===total;
+  $('notice').className='notice'+(valid?'':' bad');
+  $('notice').textContent=valid?'✓ 时间分配完成，可以开始运行。':`阶段合计 ${fmt(sum)} / 总时间 ${fmt(total)}。请使两者一致。`;
+
+  let secInt=Math.floor(elapsed);
+  if(force||secInt!==lastRenderedSec){
+    lastRenderedSec=secInt;
+    $('clock').textContent=fmt(secInt);
+    let remSec=Math.max(0,total-secInt);
+    $('remaining').textContent=`剩余 ${fmt(remSec)}`;
+  }
+
+  $('play').disabled=elapsed>=total&&total>0;
+  $('play').textContent=running?'Ⅱ 暂停':elapsed>0?'▶ 继续运行':'▶ 开始运行';
+
+  let pos=0,sig='';
+  stages.forEach(s=>{
+    let start=pos;
+    pos+=s.seconds;
+    let done=elapsed>=pos,active=elapsed>=start&&elapsed<pos;
+    sig+=`${s.id}:${done?1:0}${active?1:0}|`;
+  });
+
+  if(force||sig!==lastStageSignature){
+    lastStageSignature=sig;
+    pos=0;
+    stages.forEach(s=>{
+      let node=document.querySelector(`[data-entry="${s.id}"]`);
+      if(!node)return;
+      let start=pos;
+      pos+=s.seconds;
+      let done=elapsed>=pos,active=elapsed>=start&&elapsed<pos;
+      node.classList.toggle('done',done);
+      node.classList.toggle('active',active);
+    });
+  }
+
+  let denom=getDenominator();
+  let pct=Math.max(0,Math.min(1,elapsed/denom));
+  $('fill').style.transform=`scaleY(${pct})`;
+}
+
+function stop(){
+  running=false;
+  if(timer!==null){
+    clearInterval(timer);
+    timer=null;
+  }
+}
+
+function tick(){
+  elapsed=Math.min(total,base+(performance.now()-anchor)/1000);
+  if(elapsed>=total){
+    stop();
+    render(true);
+    return;
+  }
+  render(false);
+}
+
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden&&running)tick();
+});
+
+document.querySelectorAll('.scale-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    trackHeight=Number(btn.dataset.scale);
+    document.querySelectorAll('.scale-btn').forEach(b=>b.classList.toggle('active',b===btn));
+    $('track').style.setProperty('--track-h',trackHeight+'px');
+    applyProportionalGeometry();
+  });
+});
+
+$('totalFields').addEventListener('change',e=>{
+  if(!editing||!e.target.matches('[data-total]'))return;
+  let n=Number(e.target.value);
+  total=Number.isInteger(n)&&n>=1&&n<=5999?n*60:total;
+  applyProportionalGeometry();
+  render(true);
+});
+
+$('entries').addEventListener('input',e=>{
+  if(!editing)return;
+  let t=e.target;
+  if(t.dataset.label){
+    let s=stages.find(s=>s.id===Number(t.dataset.label));
+    if(s)s.label=t.value;
+    render(true);
+  }else if(t.dataset.min){
+    let s=stages.find(s=>s.id===Number(t.dataset.min));
+    if(s){
+      let raw=t.value.trim();
+      if(raw===''){
+        s.seconds=0;
+      }else{
+        let v=Number(raw);
+        if(Number.isInteger(v)&&v>=1&&v<=5999)s.seconds=v*60;
+      }
+      applyProportionalGeometry();
+      render(true);
+    }
+  }
+});
+
+$('entries').addEventListener('change',e=>{
+  if(!editing||!e.target.dataset.min)return;
+  let t=e.target,s=stages.find(s=>s.id===Number(t.dataset.min));
+  if(!s)return;
+  let raw=t.value.trim();
+  if(raw===''){
+    s.seconds=0;
+  }else{
+    let v=Number(raw);
+    if(Number.isInteger(v)&&v>=1&&v<=5999){
+      s.seconds=v*60;
+    }else if(s.seconds>0){
+      t.value=s.seconds/60;
+    }
+  }
+  applyProportionalGeometry();
+  render(true);
+});
+
+$('entries').addEventListener('click',e=>{
+  let b=e.target.closest('[data-del]');
+  if(!b||!editing)return;
+  let delId=Number(b.dataset.del);
+  let idx=stages.findIndex(s=>s.id===delId);
+  stages=stages.filter(s=>s.id!==delId);
+  layout();
+  if(stages.length>0){
+    let target=stages[Math.min(idx,stages.length-1)];
+    document.querySelector(`[data-min="${target.id}"]`)?.focus();
+  }
+});
+
+function addStage(focus=false){
+  if(!editing)return;
+  let id=nextId++;
+  stages.push({id,label:'',seconds:300});
+  layout();
+  if(focus){
+    let minInput=document.querySelector(`[data-min="${id}"]`);
+    if(minInput){
+      minInput.focus();
+      minInput.select();
+    }
+  }
+}
+
+$('add').addEventListener('click',()=>addStage(true));
+
+$('entries').addEventListener('keydown',e=>{
+  if(e.key!=='Tab'||!editing)return;
+  let t=e.target;
+  if(!t.matches('[data-min],[data-label]'))return;
+  let id=Number(t.dataset.min||t.dataset.label);
+  let idx=stages.findIndex(s=>s.id===id);
+  if(idx===-1)return;
+  let entryEl=t.closest('.entry');
+  let minVal=(entryEl?.querySelector('[data-min]')?.value||'').trim();
+  let labelVal=(entryEl?.querySelector('[data-label]')?.value||'').trim();
+  let isEmpty=minVal===''&&labelVal==='';
+
+  if(e.shiftKey){
+    if(t.matches('[data-min]')&&isEmpty&&stages.length>1){
+      e.preventDefault();
+      stages.splice(idx,1);
+      layout();
+      let prevStage=stages[Math.max(0,idx-1)];
+      document.querySelector(`[data-label="${prevStage.id}"]`)?.focus();
+    }
+    return;
+  }
+
+  if(t.matches('[data-label]')){
+    if(isEmpty){
+      e.preventDefault();
+      stages.splice(idx,1);
+      layout();
+      if(stages.length>0){
+        let nextStage=stages[Math.min(idx,stages.length-1)];
+        document.querySelector(`[data-min="${nextStage.id}"]`)?.focus();
+      }else{
+        $('add').focus();
+      }
+      return;
+    }
+    if(idx===stages.length-1){
+      e.preventDefault();
+      addStage(true);
+      return;
+    }
+    e.preventDefault();
+    let nextStage=stages[idx+1];
+    document.querySelector(`[data-min="${nextStage.id}"]`)?.focus();
+  }
+});
+
+$('play').addEventListener('click',()=>{
+  if(running){
+    elapsed=Math.min(total,base+(performance.now()-anchor)/1000);
+    stop();
+    render(true);
+    return;
+  }
+  let sum=stages.reduce((a,s)=>a+s.seconds,0);
+  if(!total||!stages.length||sum!==total||stages.some(s=>!s.label.trim()||s.seconds<=0)||!title.trim()){
+    $('notice').textContent='请先完成有效的时间分配。';
+    return;
+  }
+  editing=false;
+  layout();
+  base=elapsed;
+  anchor=performance.now();
+  running=true;
+  timer=setInterval(tick,1000);
+  render(true);
+});
+
+$('planTitle').addEventListener('input',e=>{if(editing)title=e.target.value});
+$('reset').addEventListener('click',()=>{stop();elapsed=0;editing=true;layout()});
+
+function payload(){
+  return JSON.stringify({title,totalSeconds:total,stages:stages.map(({label,seconds})=>({label,seconds}))},null,2);
+}
+
+function show(which){
+  mode=which;
+  $('modalTitle').textContent=which==='export'?'导出结构化数据':'导入结构化数据';
+  $('modalHint').textContent=which==='export'?'仅包含 title、totalSeconds、stages。':'粘贴包含 title、totalSeconds、stages 的 JSON，导入将重置计时。';
+  $('json').value=which==='export'?payload():'';
+  $('modalError').textContent='';
+  $('copy').hidden=which!=='export';
+  $('download').hidden=which!=='export';
+  $('pickFile').hidden=which!=='import';
+  $('apply').hidden=which!=='import';
+  $('jsonFile').value='';
+  $('modal').showModal();
+}
+
+$('export').onclick=()=>show('export');
+$('import').onclick=()=>show('import');
+$('close').onclick=()=>$('modal').close();
+
+$('copy').onclick=async()=>{
+  try{
+    await navigator.clipboard.writeText($('json').value);
+    $('modal').close();
+  }catch(e){
+    $('json').select();
+    $('modalError').textContent='请使用 Ctrl+C 复制选中内容。';
+  }
+};
+
+$('download').onclick=()=>{
+  let blob=new Blob([payload()],{type:'application/json;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;
+  a.download='skyflow-timeline.json';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  $('modal').close();
+};
+
+function importJsonText(raw){
+  let d=JSON.parse(raw);
+  if(!d||typeof d.title!=='string'||!d.title.trim()||d.title.length>120||!Number.isSafeInteger(d.totalSeconds)||d.totalSeconds<1||d.totalSeconds>359940||d.totalSeconds%60!==0||!Array.isArray(d.stages)||!d.stages.length||d.stages.length>100||!d.stages.every(s=>typeof s.label==='string'&&s.label.trim()&&s.label.length<=120&&Number.isSafeInteger(s.seconds)&&s.seconds>0&&s.seconds%60===0)||d.stages.reduce((a,s)=>a+s.seconds,0)!==d.totalSeconds)throw Error('JSON 格式、时长或阶段内容无效。');
+  stop();
+  elapsed=0;
+  editing=true;
+  title=d.title;
+  total=d.totalSeconds;
+  $('planTitle').value=title;
+  stages=d.stages.map((s,i)=>({id:i+1,label:s.label,seconds:s.seconds}));
+  nextId=stages.length+1;
+  layout();
+  $('modal').close();
+}
+
+$('pickFile').onclick=()=>$('jsonFile').click();
+
+$('jsonFile').onchange=async e=>{
+  let file=e.target.files?.[0];
+  if(!file)return;
+  try{
+    let text=await file.text();
+    $('json').value=text;
+    $('modalError').textContent='';
+    importJsonText(text);
+  }catch(err){
+    $('modalError').textContent=err.message||'无法读取或解析 JSON 文件。';
+  }
+};
+
+$('apply').onclick=()=>{
+  try{
+    importJsonText($('json').value);
+  }catch(e){
+    $('modalError').textContent=e.message||'无法解析 JSON。';
+  }
+};
+
+layout();
+})();
+</script></body></html>
